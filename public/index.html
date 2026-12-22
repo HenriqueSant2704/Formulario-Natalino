@@ -32,22 +32,28 @@
   <div class="chamada">
     <h1>Tem um presente esperando por você!</h1>
     <p>Faça o cadastro da criança e ela já entra na lista para ganhar um presente de Natal.</p>
+    <p class="contagem" id="contagem" hidden></p>
   </div>
   <svg class="cenario" viewBox="0 0 1440 430" aria-hidden="true">
     <defs>
+      <radialGradient id="brilho"><stop offset=".45" stop-color="#fff3c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c9" stop-opacity="0"/></radialGradient>
       <g id="pinheiro"><path d="M-8 0h16v22H-8z" fill="#6d4025"/><path d="M0-120l34 46H20l28 40H30L56 4H-56l26-38h-18l28-40h-14z" fill="#13733f"/><path d="M0-120l34 46q-12-8-18 0-8-10-16 0-8-10-16 0-6-8-18 0z" fill="#fff"/></g>
     </defs>
-    <circle cx="1090" cy="86" r="50" fill="#fff3c9"/>
-    <g fill="#fff"><circle cx="120" cy="60" r="3"/><circle cx="260" cy="110" r="2"/><circle cx="410" cy="70" r="3"/><circle cx="560" cy="120" r="2"/><circle cx="880" cy="100" r="2.5"/><circle cx="980" cy="50" r="2"/><circle cx="1240" cy="60" r="3"/><circle cx="1360" cy="130" r="2"/></g>
+    <g class="camada" style="--p:-5"><circle class="halo" cx="1090" cy="86" r="112" fill="url(#brilho)"/><circle cx="1090" cy="86" r="50" fill="#fff3c9"/></g>
+    <g class="estrelas" fill="#fff"><circle cx="120" cy="60" r="3"/><circle cx="260" cy="110" r="2"/><circle cx="410" cy="70" r="3"/><circle cx="560" cy="120" r="2"/><circle cx="880" cy="100" r="2.5"/><circle cx="980" cy="50" r="2"/><circle cx="1240" cy="60" r="3"/><circle cx="1360" cy="130" r="2"/></g>
+    <g class="camada chao-longe" style="--p:4">
     <path d="M0 250Q180 150 400 230T820 215t380 5 240-30v240H0z" fill="#a9c0ee"/>
     <use href="#pinheiro" transform="translate(500 232) scale(.6)"/><use href="#pinheiro" transform="translate(556 236) scale(.8)"/><use href="#pinheiro" transform="translate(905 226) scale(.75)"/><use href="#pinheiro" transform="translate(960 222) scale(.55)"/><use href="#pinheiro" transform="translate(60 246) scale(.7)"/><use href="#pinheiro" transform="translate(1385 212) scale(.7)"/>
+    </g>
+    <g class="camada chao-longe" style="--p:9">
     <path d="M0 310Q240 210 520 290t520-10 400-20v170H0z" fill="#d5e2fb"/>
     <!-- casinha -->
     <g transform="translate(1210 152)">
+      <g class="fumaca" fill="#fff"><circle cx="131" cy="-20" r="9"/><circle cx="131" cy="-20" r="9"/><circle cx="131" cy="-20" r="9"/></g>
       <path d="M118-6h26v50h-26z" fill="#a5121f"/><path d="M112-12h38v12h-38z" fill="#fff"/>
       <path d="M14 52h152v86H14z" fill="#b9573a"/><path d="M-6 62L90-20l96 82z" fill="#7d2f24"/><path d="M-10 64L90-24l100 88q-12 12-24 0-12 12-25 0-12 12-25 0-13 12-26 0-13 12-26 0-13 12-25 0-12 12-25 0-12 10-24 0z" fill="#fff"/>
       <path d="M76 88h32v50H76z" fill="#13733f"/><circle cx="92" cy="104" r="9" fill="none" stroke="#ffc93c" stroke-width="4"/>
-      <path d="M30 84h32v30H30zM122 84h32v30h-32z" fill="#ffdf7e"/><path d="M46 84v30M30 99h32M138 84v30M122 99h32" stroke="#7d2f24" stroke-width="3"/>
+      <path class="janela" d="M30 84h32v30H30zM122 84h32v30h-32z" fill="#ffdf7e"/><path d="M46 84v30M30 99h32M138 84v30M122 99h32" stroke="#7d2f24" stroke-width="3"/>
     </g>
     <!-- arvore grande -->
     <g transform="translate(235 292)">
@@ -58,6 +64,8 @@
       <g class="luz b" fill="#fff3a8"><circle cx="14" cy="-172" r="6"/><circle cx="-26" cy="-96" r="7"/><circle cx="8" cy="-34" r="8"/><circle cx="-62" cy="-16" r="7"/></g>
       <path d="M0-244l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#ffc93c"/>
     </g>
+    </g>
+    <g class="camada chao-longe" style="--p:16">
     <path d="M0 340q300-60 720-10t720-20v120H0z" fill="#f1f6ff"/>
     <g transform="translate(235 304)"><path d="M70 6h48v40H70z" fill="#d3202f"/><path d="M89 6h10v40H89z" fill="#ffc93c"/><path d="M-116 14h40v32h-40z" fill="#3f62b8"/><path d="M-100 14h8v32h-8z" fill="#fff"/></g>
     <!-- boneco de neve -->
@@ -67,6 +75,7 @@
       <circle cx="-8" cy="-54" r="3" fill="#1b2447"/><circle cx="9" cy="-54" r="3" fill="#1b2447"/><path d="M0-49l22 5-22 4z" fill="#ff8b2b"/>
       <path d="M-26-68h52v6h-52zM-17-98h34v31h-34z" fill="#1b2447"/><path d="M-17-76h34v8h-34z" fill="#ffc93c"/>
       <path d="M-34-8l-30-22M34-8l30-24" stroke="#6d4025" stroke-width="5" stroke-linecap="round"/><circle cy="-6" r="3" fill="#1b2447"/><circle cy="8" r="3" fill="#1b2447"/>
+    </g>
     </g>
   </svg>
 </header>
@@ -78,8 +87,12 @@
     </div>
     <div class="caixa">
       <form id="form" novalidate>
+        <div class="varal" id="varal" aria-hidden="true">
+          <svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M0 4Q50 40 100 4" fill="none" stroke="#13733f" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
         <h2>Cadastro da criança</h2>
-        <p>Peça ajuda para um adulto e preencha todos os campos. É um presente para cada criança.</p>
+        <p>Peça ajuda para um adulto. Cada campo certo acende uma luz!</p>
         <div id="campos"></div>
         <div class="aviso" id="aviso" role="alert"></div>
         <button class="botao" type="submit">Quero meu presente</button>
@@ -89,9 +102,12 @@
         <p>Seu cadastro foi feito. Agora é só receber o seu presente!</p>
         <div class="convite">
           <div class="dia"><strong>25</strong> de dezembro</div>
-          <div class="local"><strong>Praça Central</strong> São Gabriel<br>Leve o CPF da criança.</div>
+          <div class="local"><span id="convite-nome"></span><strong>Praça Central</strong> São Gabriel<br>Leve o CPF da criança.</div>
         </div>
-        <button class="botao verde" id="outra" type="button">Cadastrar outra criança</button>
+        <div class="depois">
+          <button class="botao" id="salvar" type="button">Salvar convite</button>
+          <button class="botao claro" id="outra" type="button">Cadastrar outra criança</button>
+        </div>
       </div>
     </div>
   </div>

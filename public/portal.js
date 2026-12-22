@@ -5,6 +5,8 @@ const formulario = montarFormulario($('f-nova'), $('n-campos'));
 let filtro = 'todas';
 let pedido = 0;
 let atual = null;
+let ultima = null; // última resposta mostrada na tela
+let assinatura = '';
 
 // Cria elementos com textContent: nada digitado no cadastro vira HTML.
 function el(tag, props = {}, ...filhos) {
@@ -17,6 +19,7 @@ function mostrarLogin() {
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   $('painel').hidden = $('sair').hidden = true;
   $('resultado').replaceChildren();
+  assinatura = '';
   $('login').hidden = false;
   $('senha').focus();
 }
@@ -76,7 +79,15 @@ async function carregar() {
   $('login').hidden = true;
   $('painel').hidden = $('sair').hidden = false;
 
+  // Nada mudou desde a última vez: não mexe na tela.
+  const nova = JSON.stringify([q, filtro, r]);
+  if (nova === assinatura) return;
+  assinatura = nova;
+  ultima = r;
+
   const { cadastradas, receberam } = r.totais;
+  $('andamento-texto').textContent = cadastradas ? `${receberam} de ${cadastradas} presentes entregues` : 'Os presentes entregues aparecem aqui';
+  $('andamento-barra').style.width = `${cadastradas ? (receberam / cadastradas) * 100 : 0}%`;
   const numeros = { todas: cadastradas, receberam, aguardam: cadastradas - receberam };
   for (const b of $('filtros').children) {
     b.querySelector('b').textContent = numeros[b.dataset.filtro];
@@ -109,6 +120,8 @@ function abrirPresente(c) {
   $('p-nome').textContent = `Presente de ${c.nome}`;
   $('p-resumo').textContent = `CPF ${mascaraCpf(c.cpf)}, ${idade(c.nascimento)}`;
   $('p-texto').value = $('p-aviso').textContent = '';
+  $('p-sugestoes').replaceChildren(...(ultima?.presentes || []).map((nome) =>
+    el('button', { type: 'button', textContent: nome, onclick: () => { $('p-texto').value = nome; $('f-presente').querySelector('[type=submit]').focus(); } })));
   $('d-presente').showModal();
   $('p-texto').focus();
 }
@@ -193,6 +206,21 @@ $('f-nova').addEventListener('submit', (ev) => {
 
 let espera;
 $('q').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(carregar, 200); });
+// Enter com uma só criança na lista já abre a entrega.
+$('q').addEventListener('keydown', async (ev) => {
+  if (ev.key !== 'Enter' || !$('q').value.trim()) return;
+  ev.preventDefault();
+  clearTimeout(espera);
+  await carregar();
+  if (ultima?.criancas.length !== 1 || document.querySelector('dialog[open]')) return;
+  const [c] = ultima.criancas;
+  if (c.presente) recado(`${c.nome} já recebeu: ${c.presente}`);
+  else abrirPresente(c);
+});
+// Mantém a tela em dia quando outra pessoa cadastra ou entrega em outro aparelho.
+setInterval(() => {
+  if (!document.hidden && !$('painel').hidden && !document.querySelector('dialog[open]')) carregar();
+}, 20_000);
 $('nova').addEventListener('click', () => abrirNova());
 $('filtros').addEventListener('click', (ev) => {
   const b = ev.target.closest('button');

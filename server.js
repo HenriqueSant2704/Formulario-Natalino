@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { abrirBanco } = require('./banco');
-const { soDigitos, limpar, paraBusca, validarCadastro } = require('./regras');
+const { soDigitos, limpar, paraBusca, validarCadastro } = require('./public/regras.mjs');
 
 const PORTA = Number(process.env.PORTA || process.env.PORT || 2512);
 const PASTA_DADOS = process.env.PASTA_DADOS || path.join(__dirname, 'dados');
@@ -163,6 +163,7 @@ const ARQUIVOS = {
   '/': ['index.html', 'text/html'],
   '/portal': ['portal.html', 'text/html'],
   '/estilo.css': ['estilo.css', 'text/css'],
+  '/regras.mjs': ['regras.mjs', 'text/javascript'],
   '/formulario.js': ['formulario.js', 'text/javascript'],
   '/cadastro.js': ['cadastro.js', 'text/javascript'],
   '/portal.js': ['portal.js', 'text/javascript'],
@@ -192,10 +193,14 @@ async function api(req, res, url) {
   }
   if (rota === 'GET /api/admin/criancas') {
     const filtro = url.searchParams.get('filtro');
-    return json(res, 200, {
-      ...await buscar(url.searchParams.get('q') || '', ['receberam', 'aguardam'].includes(filtro) ? filtro : 'todas'),
-      totais: (await consultar('SELECT COUNT(*)::int AS cadastradas, COUNT(presente)::int AS receberam FROM criancas'))[0],
-    });
+    const [lista, [totais], presentes] = await Promise.all([
+      buscar(url.searchParams.get('q') || '', ['receberam', 'aguardam'].includes(filtro) ? filtro : 'todas'),
+      consultar('SELECT COUNT(*)::int AS cadastradas, COUNT(presente)::int AS receberam FROM criancas'),
+      // Os mais entregues viram botões, para o admin não digitar toda hora.
+      consultar(`SELECT MIN(presente) AS nome FROM criancas WHERE presente IS NOT NULL
+        GROUP BY LOWER(presente) ORDER BY COUNT(*) DESC, MAX(presente_em) DESC LIMIT 6`),
+    ]);
+    return json(res, 200, { ...lista, totais, presentes: presentes.map((p) => p.nome) });
   }
   if (rota === 'POST /api/admin/criancas') return json(res, 201, { crianca: await cadastrar(await lerJson(req), 'portal') });
 

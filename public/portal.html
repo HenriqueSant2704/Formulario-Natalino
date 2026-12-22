@@ -36,6 +36,10 @@
       </div>
       <button class="botao claro" type="button" id="nova">Cadastrar criança</button>
     </div>
+    <div class="andamento">
+      <p id="andamento-texto"></p>
+      <div aria-hidden="true"><i id="andamento-barra"></i></div>
+    </div>
     <div class="filtros" id="filtros" role="group" aria-label="Mostrar">
       <button type="button" data-filtro="todas" aria-pressed="true">Todas <b></b></button>
       <button type="button" data-filtro="aguardam" aria-pressed="false">Falta entregar <b></b></button>
@@ -53,6 +57,7 @@
       <label for="p-texto">Qual presente está sendo entregue?</label>
       <input id="p-texto" maxlength="120" autocomplete="off" required placeholder="Ex.: boneca, bola, carrinho">
     </div>
+    <div class="sugestoes" id="p-sugestoes" role="group" aria-label="Presentes mais entregues"></div>
     <p class="nota">Depois de confirmar, esta criança não pode receber outro presente.</p>
     <div class="aviso" id="p-aviso" role="alert"></div>
     <div class="acoes">

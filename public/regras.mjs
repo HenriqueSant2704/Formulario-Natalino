@@ -1,4 +1,4 @@
-// Regras do cadastro. Valem para a página pública e para o portal.
+// Regras do cadastro. O mesmo arquivo roda no navegador (aviso na hora) e no servidor (decisão final).
 const IDADE_MAXIMA = 17;
 
 const soDigitos = (v) => String(v ?? '').replace(/\D/g, '');
@@ -64,4 +64,4 @@ function validarCadastro(corpo) {
   return { dados, erros };
 }
 
-module.exports = { IDADE_MAXIMA, soDigitos, limpar, paraBusca, cpfValido, nomeCompleto, idade, validarCadastro };
+export { IDADE_MAXIMA, soDigitos, limpar, paraBusca, cpfValido, nomeCompleto, idade, validarCadastro };

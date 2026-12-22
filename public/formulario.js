@@ -1,4 +1,6 @@
 // Formulário da criança, usado no cadastro público e no portal.
+import { validarCadastro } from './regras.mjs';
+
 const CAMPOS = [
   ['nome', 'Nome e sobrenome da criança', 'largo', 'autocomplete="off" autocapitalize="words" placeholder="Ex.: Felipe Souza" maxlength="120"'],
   ['cpf', 'CPF da criança', '', 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"'],
@@ -79,7 +81,8 @@ function mascaraTexto(input, mascara) {
   input.addEventListener('blur', () => { input.value = mascara(input.value).trim(); });
 }
 
-export function montarFormulario(form, lugar) {
+// aoAvancar recebe quais campos já estão certos, na ordem da tela.
+export function montarFormulario(form, lugar, aoAvancar = () => {}) {
   lugar.className = 'campos';
   lugar.innerHTML = CAMPOS.map(([nome, rotulo, classe, extra]) => `
     <div class="campo ${classe}">
@@ -106,19 +109,36 @@ export function montarFormulario(form, lugar) {
     campos[nome].setAttribute('aria-invalid', String(Boolean(mensagem)));
   };
   const nomes = [...CAMPOS.map(([nome]) => nome), 'autorizacao'];
-  nomes.forEach((nome) => campos[nome].addEventListener('input', () => marcar(nome)));
+  const dados = () => ({
+    ...Object.fromEntries(CAMPOS.map(([nome]) => [nome, campos[nome].value])),
+    nascimento: dataIso(campos.nascimento.value),
+    autorizacao: campos.autorizacao.checked,
+  });
+  const conferir = () => {
+    const { erros } = validarCadastro(dados());
+    nomes.forEach((nome) => campos[nome].closest('.campo')?.classList.toggle('certo', !erros[nome]));
+    aoAvancar(nomes.map((nome) => !erros[nome]));
+    return erros;
+  };
+  nomes.forEach((nome) => {
+    campos[nome].addEventListener('input', () => { marcar(nome); conferir(); });
+    campos[nome].addEventListener('blur', () => {
+      // Espera um pouco: se o aviso aparecesse já, empurraria o botão no meio do clique.
+      setTimeout(() => {
+        const erros = conferir();
+        if (campos[nome].value && campos[nome].type !== 'checkbox' && document.activeElement !== campos[nome]) marcar(nome, erros[nome]);
+      }, 200);
+    });
+  });
 
   return {
-    dados: () => ({
-      ...Object.fromEntries(CAMPOS.map(([nome]) => [nome, campos[nome].value])),
-      nascimento: dataIso(campos.nascimento.value),
-      autorizacao: campos.autorizacao.checked,
-    }),
+    dados,
+    conferir,
     mostrarErros(erros = {}) {
       nomes.forEach((nome) => marcar(nome, erros[nome]));
       const primeiro = nomes.find((nome) => erros[nome]);
       if (primeiro) campos[primeiro].focus();
     },
-    limpar() { form.reset(); nomes.forEach((nome) => marcar(nome)); },
+    limpar() { form.reset(); nomes.forEach((nome) => marcar(nome)); conferir(); },
   };
 }

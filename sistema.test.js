@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { cpfValido, nomeCompleto, idade } = require('./regras');
+const { cpfValido, nomeCompleto, idade } = require('./public/regras.mjs');
 
 const PORTA = 3987;
 const base = `http://localhost:${PORTA}`;
@@ -85,6 +85,7 @@ test('do cadastro à entrega', async (t) => {
   assert.deepEqual(varios.map((r) => r.status).sort(), [200, 409, 409, 409, 409, 409, 409, 409]);
   assert.deepEqual(await nomes('', 'receberam'), [ANA.nome]);
   assert.deepEqual(await nomes('', 'aguardam'), [BETO.nome]);
+  assert.match((await chamar('GET', '/api/admin/criancas')).corpo.presentes.join(), /^Bola \d$/);
 
   // Sair encerra a sessão; muitas senhas erradas bloqueiam
   await chamar('POST', '/api/admin/sair', {});

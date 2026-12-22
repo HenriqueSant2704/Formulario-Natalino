@@ -39,7 +39,7 @@ O sistema guarda CPF e endereço de crianças. Não divulgue a `DATABASE_URL` ne
 
 ## Mudar a idade máxima
 
-Está em `IDADE_MAXIMA`, no começo de `regras.js` (hoje: 17 anos).
+Está em `IDADE_MAXIMA`, no começo de `public/regras.mjs` (hoje: 17 anos).
 
 ## Testes
 
