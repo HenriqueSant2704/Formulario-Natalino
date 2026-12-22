@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal da equipe: Natal das Crianças</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='11' width='26' height='18' rx='3' fill='%23d3202f'/%3E%3Cpath d='M13 11h6v18h-6zM16 11C6 11 7 2 12 4s4 7 4 7 0-5 4-7 6 7-4 7' fill='%23ffc93c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="portal">
+<div class="bengala"></div>
+<header class="topo"><div>
+  <h1>Entrega de presentes</h1>
+  <a href="/">Página de cadastro</a>
+  <button type="button" id="sair" hidden>Sair</button>
+</div></header>
+
+<main class="miolo">
+  <form class="entrada" id="login" hidden>
+    <h2>Entrar no portal</h2>
+    <div class="campo">
+      <label for="senha">Senha da equipe</label>
+      <input type="password" id="senha" autocomplete="current-password" required aria-describedby="erro-login">
+      <span class="erro" id="erro-login" role="alert"></span>
+    </div>
+    <button class="botao">Entrar</button>
+  </form>
+
+  <section id="painel" hidden>
+    <div class="busca">
+      <div class="campo">
+        <label for="q">Buscar criança</label>
+        <input id="q" type="search" placeholder="CPF ou nome" autocomplete="off">
+      </div>
+      <button class="botao claro" type="button" id="nova">Cadastrar criança</button>
+    </div>
+    <div class="filtros" id="filtros" role="group" aria-label="Mostrar">
+      <button type="button" data-filtro="todas" aria-pressed="true">Todas <b></b></button>
+      <button type="button" data-filtro="aguardam" aria-pressed="false">Falta entregar <b></b></button>
+      <button type="button" data-filtro="receberam" aria-pressed="false">Já receberam <b></b></button>
+    </div>
+    <div id="resultado" aria-live="polite"></div>
+  </section>
+</main>
+
+<dialog id="d-presente" aria-labelledby="p-nome">
+  <form id="f-presente">
+    <h2 id="p-nome"></h2>
+    <p class="resumo" id="p-resumo"></p>
+    <div class="campo">
+      <label for="p-texto">Qual presente está sendo entregue?</label>
+      <input id="p-texto" maxlength="120" autocomplete="off" required placeholder="Ex.: boneca, bola, carrinho">
+    </div>
+    <p class="nota">Depois de confirmar, esta criança não pode receber outro presente.</p>
+    <div class="aviso" id="p-aviso" role="alert"></div>
+    <div class="acoes">
+      <button class="botao claro" type="button" data-fechar>Cancelar</button>
+      <button class="botao verde" type="submit">Confirmar entrega</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-nova" aria-labelledby="n-titulo">
+  <form id="f-nova" novalidate>
+    <h2 id="n-titulo">Cadastrar criança</h2>
+    <p class="resumo">Depois do cadastro, você já pode registrar o presente.</p>
+    <div id="n-campos"></div>
+    <div class="aviso" id="n-aviso" role="alert"></div>
+    <div class="acoes">
+      <button class="botao claro" type="button" data-fechar>Cancelar</button>
+      <button class="botao" type="submit">Cadastrar</button>
+    </div>
+  </form>
+</dialog>
+<div class="recado" id="recado" role="status"></div>
+<script type="module" src="/portal.js"></script>
+</body>
+</html>

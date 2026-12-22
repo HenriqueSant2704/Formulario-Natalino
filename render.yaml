@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: natal-das-criancas
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL # endereço do banco no Neon
+        sync: false
+      - key: SENHA_ADMIN # senha do portal, com 10 caracteres ou mais
+        sync: false
