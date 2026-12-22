@@ -1,7 +1,7 @@
 import { api, montarFormulario } from './formulario.js';
 
 const $ = (id) => document.getElementById(id);
-const NATAL = new Date(2026, 11, 25);
+const ENTREGA = new Date(2026, 11, 23);
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- Cadastro ----------
@@ -34,7 +34,7 @@ form.addEventListener('submit', async (ev) => {
   } catch (e) {
     formulario.mostrarErros(e.dados.erros);
     $('aviso').textContent = e.status === 409
-      ? 'Este CPF já está cadastrado. É um cadastro por criança: agora é só buscar o presente dia 25/12 na Praça Central, em São Gabriel.'
+      ? 'Este CPF já está cadastrado. É um cadastro por criança: agora é só buscar o presente dia 23/12 na Praça Central, em São Gabriel.'
       : e.message;
   } finally {
     botao.disabled = false;
@@ -112,7 +112,7 @@ async function desenharConvite(nome) {
   escrever('Seu presente espera por você!', 612, texto(38), '#56618a');
   c.fillStyle = '#13733f';
   c.beginPath(); c.roundRect(150, 660, 780, 370, 36); c.fill();
-  escrever('25 de dezembro', 772, titulo(88), '#ffc93c');
+  escrever('23 de dezembro', 772, titulo(88), '#ffc93c');
   escrever('Praça Central', 876, titulo(74), '#ffffff');
   escrever('São Gabriel', 942, texto(46), '#ffffff');
   escrever('Leve o CPF da criança', 1000, texto(36), '#ddf3e4');
@@ -133,16 +133,14 @@ $('salvar').addEventListener('click', async () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 });
 
-// ---------- Contagem para o Natal ----------
+// ---------- Contagem para a entrega ----------
 function contar() {
   const agora = new Date();
-  const horas = Math.ceil((NATAL - agora) / 3_600_000);
-  const dias = Math.round((NATAL - new Date(agora.getFullYear(), agora.getMonth(), agora.getDate())) / 86_400_000);
+  const dias = Math.round((ENTREGA - new Date(agora.getFullYear(), agora.getMonth(), agora.getDate())) / 86_400_000);
   let partes;
-  if (horas > 24) partes = ['Faltam', dias, 'dias para o Natal'];
-  else if (horas > 1) partes = ['Faltam', horas, 'horas para o Natal'];
-  else if (horas === 1) partes = ['Falta', 1, 'hora para o Natal'];
-  else if (dias === 0) partes = ['É hoje, dia', 25, 'Feliz Natal!'];
+  if (dias > 1) partes = ['Faltam', dias, 'dias para a entrega'];
+  else if (dias === 1) partes = ['A entrega é amanhã, dia', ENTREGA.getDate(), ''];
+  else if (dias === 0) partes = ['A entrega é hoje, dia', ENTREGA.getDate(), ''];
   $('contagem').hidden = !partes;
   if (!partes) return;
   const numero = Object.assign(document.createElement('b'), { textContent: partes[1] });
