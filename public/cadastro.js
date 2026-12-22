@@ -11,7 +11,7 @@ form.addEventListener('submit', async (ev) => {
   botao.disabled = true;
   try {
     const { nome } = await api('POST', '/api/cadastro', formulario.dados());
-    $('pronto-titulo').textContent = `Oba, ${nome.split(' ')[0]}! Você está na lista!`;
+    $('pronto-titulo').textContent = `Parabéns, ${nome.split(' ')[0]}!`;
     form.hidden = true;
     $('pronto').hidden = false;
     $('presente').classList.add('aberta');
@@ -21,7 +21,7 @@ form.addEventListener('submit', async (ev) => {
   } catch (e) {
     formulario.mostrarErros(e.dados.erros);
     $('aviso').textContent = e.status === 409
-      ? 'Esta criança já está na lista! Não precisa cadastrar de novo.'
+      ? 'Este CPF já está cadastrado. É um cadastro por criança: agora é só buscar o presente dia 25/12 na Praça Central, em São Gabriel.'
       : e.message;
   } finally {
     botao.disabled = false;

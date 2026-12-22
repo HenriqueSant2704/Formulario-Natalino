@@ -1,23 +1,39 @@
 // Formulário da criança, usado no cadastro público e no portal.
 const CAMPOS = [
-  ['nome', 'Nome completo da criança', 'largo', 'autocomplete="off" autocapitalize="words" maxlength="120"'],
-  ['cpf', 'CPF da criança', '', 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"'],
-  ['nascimento', 'Data de nascimento', '', 'type="date" min="2000-01-01"'],
-  ['telefone', 'Telefone do responsável', '', 'type="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15"'],
-  ['cidade', 'Cidade', '', 'autocomplete="address-level2" maxlength="80"'],
-  ['endereco', 'Endereço', 'largo', 'autocomplete="street-address" placeholder="Rua, número e bairro" maxlength="200"'],
+  ['nome', 'Nome e sobrenome da criança', 'largo', 'autocomplete="off" autocapitalize="words" placeholder="Ex.: Felipe Souza" maxlength="120"'],
+  ['cpf', 'CPF da criança', '', 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"'],
+  ['nascimento', 'Data de nascimento', '', 'inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa"'],
+  ['telefone', 'Telefone do responsável', '', 'type="tel" autocomplete="tel" placeholder="(00) 00000-0000"'],
+  ['cidade', 'Cidade', '', 'autocomplete="address-level2" autocapitalize="words" placeholder="Ex.: São Gabriel" maxlength="80"'],
+  ['endereco', 'Endereço', 'largo', 'autocomplete="street-address" autocapitalize="words" placeholder="Rua, número e bairro" maxlength="200"'],
 ];
 
 export const mascaraCpf = (v) =>
   v.replace(/\D/g, '').slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2');
 
 export const mascaraTelefone = (v) => {
-  const d = v.replace(/\D/g, '').slice(0, 11);
-  if (d.length < 3) return d;
+  let d = v.replace(/\D/g, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2); // preenchimento automático com +55
+  d = d.slice(0, 11);
+  if (!d) return '';
+  if (d.length < 3) return `(${d}`;
   const corte = d.length > 10 ? 7 : 6;
   return `(${d.slice(0, 2)}) ${d.slice(2, corte)}${d.length > corte ? '-' + d.slice(corte) : ''}`;
 };
 
+export const mascaraData = (v) =>
+  v.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2');
+
+const LIGACOES = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+const maiusculas = (v) => v.replace(/^\s+/, '').replace(/\s{2,}/g, ' ')
+  .toLowerCase()
+  .replace(/[\p{L}\p{N}]+/gu, (p, i) => (i > 0 && LIGACOES.has(p) ? p : p[0].toUpperCase() + p.slice(1)));
+
+// Nome e cidade: só letras, espaço, hífen, ponto e apóstrofo.
+export const mascaraNome = (v) => maiusculas(v.replace(/[^\p{L}\p{M}\s'’.-]/gu, ''));
+export const mascaraEndereco = (v) => maiusculas(v.replace(/[^\p{L}\p{M}\p{N}\s'’.,ºª°/()-]/gu, ''));
+
+const dataIso = (br) => (/^\d{2}\/\d{2}\/\d{4}$/.test(br) ? br.split('/').reverse().join('-') : '');
 export const dataBr = (iso) => iso.split('-').reverse().join('/');
 
 export async function api(metodo, rota, corpo) {
@@ -32,12 +48,35 @@ export async function api(metodo, rota, corpo) {
   return dados;
 }
 
-export function aplicarMascara(input, mascara) {
+// Formata a cada tecla e mantém o cursor no lugar quando a pessoa corrige no meio.
+function mascaraNumeros(input, mascara) {
   input.addEventListener('input', () => {
-    // Só formata com o cursor no fim, para não atrapalhar correções no meio.
-    if (input.selectionStart === input.value.length) input.value = mascara(input.value);
+    const antes = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+    const noFim = input.selectionStart === input.value.length;
+    input.value = mascara(input.value);
+    let pos = input.value.length;
+    if (!noFim) {
+      pos = 0;
+      for (let faltam = antes; faltam > 0 && pos < input.value.length; pos++) {
+        if (/\d/.test(input.value[pos])) faltam--;
+      }
+    }
+    input.setSelectionRange(pos, pos);
   });
-  input.addEventListener('blur', () => { input.value = mascara(input.value); });
+}
+
+function mascaraTexto(input, mascara) {
+  const formatar = () => {
+    const pos = mascara(input.value.slice(0, input.selectionStart)).length;
+    const novo = mascara(input.value);
+    if (novo === input.value) return;
+    input.value = novo;
+    input.setSelectionRange(pos, pos);
+  };
+  // Teclados de celular montam a palavra aos poucos: mexer no meio dela duplicaria letras.
+  input.addEventListener('input', (ev) => { if (!ev.isComposing) formatar(); });
+  input.addEventListener('compositionend', formatar);
+  input.addEventListener('blur', () => { input.value = mascara(input.value).trim(); });
 }
 
 export function montarFormulario(form, lugar) {
@@ -55,8 +94,12 @@ export function montarFormulario(form, lugar) {
     </div>`;
 
   const campos = form.elements;
-  aplicarMascara(campos.cpf, mascaraCpf);
-  aplicarMascara(campos.telefone, mascaraTelefone);
+  mascaraNumeros(campos.cpf, mascaraCpf);
+  mascaraNumeros(campos.nascimento, mascaraData);
+  mascaraNumeros(campos.telefone, mascaraTelefone);
+  mascaraTexto(campos.nome, mascaraNome);
+  mascaraTexto(campos.cidade, mascaraNome);
+  mascaraTexto(campos.endereco, mascaraEndereco);
 
   const marcar = (nome, mensagem) => {
     form.querySelector(`#e-${nome}`).textContent = mensagem || '';
@@ -66,7 +109,11 @@ export function montarFormulario(form, lugar) {
   nomes.forEach((nome) => campos[nome].addEventListener('input', () => marcar(nome)));
 
   return {
-    dados: () => Object.fromEntries(nomes.map((n) => [n, n === 'autorizacao' ? campos[n].checked : campos[n].value])),
+    dados: () => ({
+      ...Object.fromEntries(CAMPOS.map(([nome]) => [nome, campos[nome].value])),
+      nascimento: dataIso(campos.nascimento.value),
+      autorizacao: campos.autorizacao.checked,
+    }),
     mostrarErros(erros = {}) {
       nomes.forEach((nome) => marcar(nome, erros[nome]));
       const primeiro = nomes.find((nome) => erros[nome]);

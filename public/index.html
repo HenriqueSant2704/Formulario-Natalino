@@ -79,20 +79,28 @@
     <div class="caixa">
       <form id="form" novalidate>
         <h2>Cadastro da criança</h2>
-        <p>Peça ajuda para um adulto. É um presente para cada criança.</p>
+        <p>Peça ajuda para um adulto e preencha todos os campos. É um presente para cada criança.</p>
         <div id="campos"></div>
         <div class="aviso" id="aviso" role="alert"></div>
         <button class="botao" type="submit">Quero meu presente</button>
       </form>
       <div class="pronto" id="pronto" hidden>
         <h2 id="pronto-titulo" tabindex="-1"></h2>
-        <p>O cadastro está feito e o seu nome já está na lista de presentes. No dia da entrega, traga o CPF.</p>
+        <p>Seu cadastro foi feito. Agora é só receber o seu presente!</p>
+        <div class="convite">
+          <div class="dia"><strong>25</strong> de dezembro</div>
+          <div class="local"><strong>Praça Central</strong> São Gabriel<br>Leve o CPF da criança.</div>
+        </div>
         <button class="botao verde" id="outra" type="button">Cadastrar outra criança</button>
       </div>
     </div>
   </div>
 </main>
-<footer class="rodape"><a href="/portal">Portal da equipe</a></footer>
+<footer class="rodape">
+  <p class="evento">Entrega dos presentes: 25/12, na Praça Central, São Gabriel</p>
+  <p>Apoio da Prefeitura e do Comércio</p>
+  <a href="/portal" rel="nofollow">portal</a>
+</footer>
 <script type="module" src="/cadastro.js"></script>
 </body>
 </html>

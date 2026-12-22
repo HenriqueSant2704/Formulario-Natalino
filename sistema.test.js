@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { cpfValido, idade } = require('./regras');
+const { cpfValido, nomeCompleto, idade } = require('./regras');
 
 const PORTA = 3987;
 const base = `http://localhost:${PORTA}`;
@@ -24,6 +24,23 @@ test('CPF e idade', () => {
   assert.equal(idade('2018-12-23', new Date(2026, 11, 22)), 7);
   assert.equal(idade('2018-12-22', new Date(2026, 11, 22)), 8);
   assert.equal(idade('2018-02-31'), null);
+});
+
+test('nome precisa de sobrenome', () => {
+  for (const nome of ['Felipe Souza', "Ana D'Ávila", 'João da Silva', 'Maria-Clara Lima']) assert.ok(nomeCompleto(nome), nome);
+  for (const nome of ['', 'Felipe', 'Felipe S', 'Felipe da', 'Felipe 123', 'Beto <b>Lima</b>']) assert.ok(!nomeCompleto(nome), nome);
+});
+
+test('máscaras', async () => {
+  const m = await import('./public/formulario.js');
+  assert.equal(m.mascaraCpf('52998224725999'), '529.982.247-25');
+  assert.equal(m.mascaraData('10052018'), '10/05/2018');
+  assert.equal(m.mascaraTelefone('8'), '(8');
+  assert.equal(m.mascaraTelefone('8133334444'), '(81) 3333-4444');
+  assert.equal(m.mascaraTelefone('+55 81 99999-0000'), '(81) 99999-0000');
+  assert.equal(m.mascaraNome('MARIA  da silva 2'), 'Maria da Silva ');
+  assert.equal(m.mascaraNome('ângela d’ávila'), 'Ângela D’Ávila');
+  assert.equal(m.mascaraEndereco('rua das flores, 10 - centro'), 'Rua das Flores, 10 - Centro');
 });
 
 test('do cadastro à entrega', async (t) => {

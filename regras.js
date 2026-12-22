@@ -18,6 +18,13 @@ function cpfValido(valor) {
   return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
 }
 
+// Só letras, com pelo menos duas palavras de verdade: "Felipe", "Felipe S" e "Felipe da" não passam.
+function nomeCompleto(nome) {
+  if (nome.length > 120 || !/^[\p{L}\p{M}\s'’.-]+$/u.test(nome)) return false;
+  const palavras = nome.split(' ').filter((p) => /\p{L}.*\p{L}/u.test(p) && !/^(d[aeo]s?|e)$/i.test(p));
+  return palavras.length >= 2;
+}
+
 function idade(nascimento, hoje = new Date()) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nascimento);
   if (!m) return null;
@@ -40,12 +47,13 @@ function validarCadastro(corpo) {
   };
   const erros = {};
 
-  if (!dados.nome.includes(' ') || dados.nome.length > 120) erros.nome = 'Escreva o nome e o sobrenome da criança.';
-  if (!cpfValido(dados.cpf)) erros.cpf = 'Este CPF não existe. Confira os números.';
+  if (!nomeCompleto(dados.nome)) erros.nome = 'Escreva o nome e o sobrenome da criança.';
+  if (!dados.cpf) erros.cpf = 'Escreva o CPF da criança.';
+  else if (!cpfValido(dados.cpf)) erros.cpf = 'Este CPF não existe. Confira os números.';
   if (!/^\d{10,11}$/.test(dados.telefone)) erros.telefone = 'Escreva o telefone com DDD.';
 
   const anos = idade(dados.nascimento);
-  if (anos === null) erros.nascimento = 'Escolha a data de nascimento.';
+  if (anos === null) erros.nascimento = 'Escreva uma data válida, com dia, mês e ano.';
   else if (anos < 0) erros.nascimento = 'Esta data ainda não chegou. Confira o ano.';
   else if (anos > IDADE_MAXIMA) erros.nascimento = `O presente é para quem tem até ${IDADE_MAXIMA} anos. Use a data da criança.`;
 
@@ -56,4 +64,4 @@ function validarCadastro(corpo) {
   return { dados, erros };
 }
 
-module.exports = { IDADE_MAXIMA, soDigitos, limpar, paraBusca, cpfValido, idade, validarCadastro };
+module.exports = { IDADE_MAXIMA, soDigitos, limpar, paraBusca, cpfValido, nomeCompleto, idade, validarCadastro };
